@@ -1,71 +1,56 @@
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "cell-cell-bert"
-version = "0.1.0"
-description = "Source code for the paper: Defining and Evaluating Cell–Cell Relation Extraction from Biomedical Literature under Realistic Annotation Constraints"
+name = "ccbert"
+version = "2.0.0"
+description = "A sentence-level benchmark for cell-cell relation extraction from PubMed and a comparison of encoders, LoRA-tuned LLMs, open LLMs and API LLMs"
 readme = "README.md"
-requires-python = ">=3.12"
-authors = [
-　{ name = "Mei Yoshikawa", email = "lion.giraffe.may.2525[at]gmail.com" },
-  { name = "Tadahaya Mizuno", email = "tadahaya[at]gmail.com" },
-]
-license = { file="LICENSE" }
-
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.13"
+# Versions are pinned to the ones the paper's experiments were run with
+# (torch 2.11 + CUDA 13.0, transformers 5.14). See README "Environment".
 dependencies = [
-    "accelerate>=1.12.0",
-    "altair>=6.0.0",
-    "autopep8>=2.3.2",
-    "captum>=0.8.0",
-    "cupy-cuda12x>=13.6.0",
-    "dask>=2025.12.0",
-    "datasets>=4.4.2",
-    "deepchem>=2.8.0",
-    "dvc>=3.64.2",
-    "einops>=0.8.1",
-    "evaluate>=0.4.6",
-    "fastparquet>=2025.12.0",
-    "flake8>=7.3.0",
-    "graphviz>=0.21",
-    "huggingface-hub>=0.36.0",
-    "leidenalg>=0.11.0",
-    "lightgbm>=4.6.0",
-    "lime>=0.2.0.1",
-    "matplotlib>=3.10.8",
-    "mlflow>=3.7.0",
-    "networkx>=3.6.1",
-    "nltk>=3.9.2",
-    "numpy>=1.26.4",
-    "nvidia-ml-py3>=7.352.0",
-    "openai>=2.14.0",
-    "optuna>=4.6.0",
-    "pandas>=2.3.3",
-    "peft>=0.18.0",
-    "pipdeptree>=2.30.0",
-    "plotly>=6.5.0",
-    "polars>=1.36.1",
-    "pubchempy>=1.0.5",
-    "pyarrow>=22.0.0",
-    "pysqlite3>=0.5.4",
-    "python-dateutil>=2.9.0.post0",
-    "python-igraph>=1.0.0",
-    "pytz>=2025.2",
-    "pyyaml>=6.0.3",
-    "rdkit>=2025.9.3",
-    "requests>=2.32.5",
-    "scikit-learn>=1.8.0",
-    "scipy>=1.16.3",
-    "seaborn>=0.13.2",
-    "sentencepiece>=0.2.1",
-    "slackweb>=1.0.5",
-    "spacy>=3.8.11",
-    "tensorboard>=2.20.0",
-    "torchaudio>=2.9.1",
-    "torchvision>=0.24.1",
-    "transformers>=4.57.3",
-    "voyager>=2.1.0",
-    "wandb>=0.23.1",
-    "xgboost>=3.1.2",
+    "accelerate>=1.15,<1.16",
+    "datasets>=5.0,<5.1",
+    "evaluate>=0.4.6,<0.5",
+    "huggingface-hub>=1.31,<1.32",
+    "lxml>=6.1,<7",
+    "matplotlib>=3.11,<3.12",
+    "numpy>=2.3,<2.4",
+    "pandas>=3.0,<3.1",
+    "python-dotenv>=1.2,<1.3",
+    "requests>=2.34,<3",
+    "safetensors>=0.8,<0.9",
+    "schedulefree>=1.4,<1.5",
+    "scikit-learn>=1.9,<1.10",
+    "scipy>=1.18,<1.19",
+    "seaborn>=0.13,<0.14",
+    "statsmodels>=0.15,<0.16",
+    "torch>=2.11,<2.12",
+    "tqdm>=4.66",
+    "transformers>=5.14,<5.15",
 ]
+
+[project.optional-dependencies]
+# Open-LLM evaluation with the QA4RE prompt (scripts/05)
+llm = ["vllm>=0.26,<0.27"]
+# LoRA fine-tuning of gemma-4-31B (scripts/06)
+lora = ["peft>=0.21,<0.22", "trl>=1.13,<1.14"]
+# OpenAI API evaluation (scripts/07)
+api = ["openai>=3.13,<3.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ccbert"]
+
+[tool.uv]
+# The experiments were run on x86_64 and aarch64 (NVIDIA Grace) nodes; the lock must resolve on both.
+required-environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
