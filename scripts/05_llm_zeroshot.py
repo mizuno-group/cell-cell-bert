@@ -17,18 +17,19 @@ Evaluation sets: ``pubmed`` = all 800 PubMed sentences (the test set of each spl
 Outputs: outputs/llm_zeroshot/{model}[-thinking]/{pubmed,semmed}/results.csv (no thinking) or
 results_genseed{g}.csv (thinking), with id, sentence, label, output, pred (+ thinking_status, finish_reason,
 n_output_tokens, reasoning). ``pred`` is 0/1 or -1 (unreadable). A finished file is skipped.
+
+@Author: Mei Yoshikawa
 """
 
 import argparse
 from pathlib import Path
 
-import pandas as pd
-
+from ccbert import SEEDS
 from ccbert.llm.data import EVAL_SETS, load_eval_set
 from ccbert.llm.parse import parse_prediction, split_thinking, thinking_format
 from ccbert.llm.prompt import chat_prompt
 
-GEN_SEEDS = [22, 24, 42, 57, 75, 11, 33, 66, 88, 99]
+GEN_SEEDS = SEEDS
 MAX_MODEL_LEN = 32768
 MAX_NEW_TOKENS = {False: 10, True: 16384}
 

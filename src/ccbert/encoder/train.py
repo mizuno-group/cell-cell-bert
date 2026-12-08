@@ -3,6 +3,8 @@
 Settings used in the paper: schedule-free RAdam with a constant learning rate of 1e-5, batch size 16, weight decay
 1e-4, dropout 0.1, at most 30 epochs, early stopping on the dev loss (patience 3) and evaluation of the epoch with
 the lowest dev loss. Inputs are truncated/padded to 256 tokens.
+
+@Author: Mei Yoshikawa
 """
 
 import shutil

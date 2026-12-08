@@ -2,6 +2,8 @@
 
 Zero-shot LLMs and the API use no training data, so the paper generated them once for every PubMed sentence and
 cut each split's test set (300) out of these predictions afterwards. SemMed is evaluated on its test set.
+
+@Author: Mei Yoshikawa
 """
 
 from pathlib import Path

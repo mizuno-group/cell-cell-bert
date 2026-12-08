@@ -12,6 +12,8 @@ classifier
 
 Entity representation: for ``R``, the mean of the hidden states of every ``[CELLn]`` token; for ``B``, the mean of
 the hidden states between the first ``<En>`` and the first ``</En>``.
+
+@Author: Mei Yoshikawa
 """
 
 import types
@@ -19,6 +21,9 @@ import types
 import torch
 from torch import nn
 from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer, BertModel
+
+# PubMedBERT, the base model of all encoders and of the continued pretraining
+BASE_MODEL = "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
 
 BOUNDARY_TOKENS = ["<E0>", "<E1>", "</E0>", "</E1>"]
 CELL_TOKENS = ["[CELL0]", "[CELL1]"]
@@ -55,7 +60,7 @@ class EntityClassifier(nn.Module):
             self.entity_tokens = [ids("[CELL0]"), ids("[CELL1]")]
         else:
             self.entity_tokens = [(ids("<E0>"), ids("</E0>")), (ids("<E1>"), ids("</E1>"))]
-        # Attribute names are kept from the original implementation so that saved weights load unchanged
+        # Attribute names match the parameter names in the released checkpoints
         self.cls_fc_layer = FCLayer(hidden, hidden, dropout_rate)
         self.entity_fc_layer = FCLayer(hidden, hidden, dropout_rate)
         self.label_classifier = FCLayer(hidden * (3 if use_cls else 2), num_labels, dropout_rate,

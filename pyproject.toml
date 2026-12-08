@@ -30,11 +30,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Open-LLM evaluation with the QA4RE prompt (experiments 0015, 0025, 0028)
+# Open-LLM evaluation with the QA4RE prompt (scripts/05)
 llm = ["vllm>=0.26,<0.27"]
-# LoRA fine-tuning of gemma-4-31B (experiment 0041)
+# LoRA fine-tuning of gemma-4-31B (scripts/06)
 lora = ["peft>=0.21,<0.22", "trl>=1.13,<1.14"]
-# OpenAI API evaluation (experiment 0040)
+# OpenAI API evaluation (scripts/07)
 api = ["openai>=3.13,<3.14"]
 
 [build-system]

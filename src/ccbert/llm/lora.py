@@ -6,6 +6,8 @@ by the chat template's end-of-turn token. Settings used in the paper (gemma-4-31
 dropout 0.05 on every linear layer of the language model, 3 epochs, batch 4 x gradient accumulation 4, learning
 rate 5e-5 with cosine decay and 3 % warm-up, bf16, maximum length 2,048 tokens, and the epoch with the lowest dev
 loss. Answers are generated greedily (at most 10 new tokens).
+
+@Author: Mei Yoshikawa
 """
 
 import json

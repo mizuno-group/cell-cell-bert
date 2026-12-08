@@ -6,6 +6,8 @@ The prompt refers to the two cells as ``[CELL1]`` / ``[CELL2]``, while the repla
 Open LLMs get a single user turn ``"You are a biomedical expert.\\n\\n" + prompt`` (some chat templates, e.g. Gemma,
 have no system role); the OpenAI API gets ``"You are a biomedical expert."`` as the system message and the prompt as
 the user message.
+
+@Author: Mei Yoshikawa
 """
 
 import textwrap

@@ -10,7 +10,9 @@
     uv run python scripts/04_finetune_encoder.py --model_type R-ENT --pretrain cpt --n_pubmed 100 --n_semmed 400
 
 Configurations: --model_type {R,B}-{CLS,ENT,HYB} and --pretrain {base,cpt}. ``base`` is PubMedBERT; ``cpt`` is the
-continued-pretrained checkpoint for the markup (mizuno-group/ccbert-{R,B}-pretrained, see scripts/03_run_cpt.py).
+continued-pretrained checkpoint for the markup, by default the released mizuno-group/ccbert-{R,B}-pretrained.
+--cpt_checkpoint uses a checkpoint trained by scripts/03_run_cpt.py instead (e.g. outputs/cpt/R, or outputs/cpt/notag
+for both markups); give another --output_root so that the runs are not mixed with those of the released checkpoints.
 Seeds used in the paper: 22 24 42 57 75 11 33 66 88 99.
 
 Training data
@@ -23,6 +25,8 @@ The dev set is always PubMed dev (50). Test sets: PubMed test (300) and SemMed t
 Outputs: outputs/encoder/{run}/{model_type}-{pretrain}/{seed}/
     {pubmed,semmed}_test_predictions.csv, training_log.csv, train_ids.csv
     with {run} = split{S}/{train_data} or split{S}/pm{N}_sm{M}. A finished run is skipped.
+
+@Author: Mei Yoshikawa
 """
 
 import argparse
@@ -31,10 +35,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ccbert.encoder.models import MODEL_TYPES
+from ccbert.encoder.models import BASE_MODEL, MODEL_TYPES
 from ccbert.encoder.train import finetune
 
-BASE_MODEL = "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
 CPT_MODELS = {"R": "mizuno-group/ccbert-R-pretrained", "B": "mizuno-group/ccbert-B-pretrained"}
 # Subsampling seeds for the training-set size experiment (independent of the training seed)
 SAMPLE_SEED_PUBMED, SAMPLE_SEED_SEMMED = 22, 1022
@@ -73,7 +76,13 @@ def main():
     p.add_argument("--splits_dir", type=Path, default=Path("data/splits"))
     p.add_argument("--output_root", type=Path, default=Path("outputs/encoder"))
     p.add_argument("--keep_weights", action="store_true", help="Save the best model to best_model/")
+    p.add_argument("--cpt_checkpoint", type=Path,
+                   help="--pretrain cpt: a checkpoint of scripts/03_run_cpt.py instead of the released one")
     args = p.parse_args()
+    if args.cpt_checkpoint is not None and args.pretrain != "cpt":
+        p.error("--cpt_checkpoint needs --pretrain cpt")
+    if args.cpt_checkpoint is not None and not (args.cpt_checkpoint / "config.json").exists():
+        p.error(f"No checkpoint (config.json) in {args.cpt_checkpoint}")
     sized = args.n_pubmed is not None or args.n_semmed is not None
     if sized == (args.train_data is not None):
         p.error("give either --train_data or --n_pubmed/--n_semmed")
@@ -102,7 +111,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     train[["id", "label"]].to_csv(out / "train_ids.csv", index=False)
 
-    model_path = BASE_MODEL if args.pretrain == "base" else CPT_MODELS[args.model_type[0]]
+    if args.pretrain == "base":
+        model_path = BASE_MODEL
+    else:
+        model_path = str(args.cpt_checkpoint) if args.cpt_checkpoint else CPT_MODELS[args.model_type[0]]
     print(f"{run} / {args.model_type}-{args.pretrain} / seed {args.seed} / {model_path}")
     print(f"train {len(train)}, dev {len(pm_dev)}, PubMed test {len(pm_test)}, SemMed test {len(sm_test)} -> {out}")
     finetune(train, pm_dev, {"pubmed_test": pm_test, "semmed_test": sm_test}, args.model_type, model_path, out,

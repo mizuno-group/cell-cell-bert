@@ -6,18 +6,24 @@ __pycache__/
 .venv/
 .ruff_cache/
 .pytest_cache/
+.ipynb_checkpoints/
 
 # Secrets / local environment
 .env
-env.sif
+.env.*
+*.sif
 
 # Reconstructed data and run outputs (sentence text must not be redistributed)
-data/
-outputs/
-results/
-logs/
+/data/
+/outputs/
+/results/
+/logs/
+
+# R environment of the original CellChat (scripts/ccc/setup_cellchat_env.sh)
+/envs/
+
 # lab-specific job scripts (Slurm/apptainer)
-local/
+/local/
 
 # Editors / OS
 .vscode/

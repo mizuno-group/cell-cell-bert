@@ -9,6 +9,8 @@ Training data and dev set are the same as for the encoders (scripts/04_finetune_
 Outputs: outputs/llm_lora/{model}/split{S}/{train_data}/seed{seed}/
     adapter/ (best epoch), training_log.csv, metrics.json, {pubmed,semmed}/results.csv (id, sentence, label, output,
     pred). Re-running an interrupted run resumes from the last epoch checkpoint; a finished run is skipped.
+
+@Author: Mei Yoshikawa
 """
 
 import argparse

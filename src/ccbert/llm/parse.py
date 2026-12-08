@@ -2,6 +2,8 @@
 
 :func:`parse_prediction` turns a generated answer into 0/1, or -1 when no answer can be read (counted as wrong in
 the paper). :func:`split_thinking` separates the reasoning of a thinking model from its final answer.
+
+@Author: Mei Yoshikawa
 """
 
 import re
